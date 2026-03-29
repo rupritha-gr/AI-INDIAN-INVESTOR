@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvestIQ — AI for the Indian Investor</title>
+    <meta name="description" content="AI-powered intelligence layer for Indian retail investors. Real-time market signals, chart pattern detection, smart chat, and automated market video recaps.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.0/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+        <div class="ambient-orb orb-3"></div>
+    </div>
+
+    <!-- Market Ticker Bar -->
+    <div class="ticker-bar" id="tickerBar">
+        <div class="ticker-content" id="tickerContent"></div>
+    </div>
+
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <defs>
+                            <linearGradient id="brandGrad" x1="0" y1="0" x2="28" y2="28">
+                                <stop offset="0%" stop-color="#6366f1"/>
+                                <stop offset="100%" stop-color="#06b6d4"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M14 2L26 8v12l-12 6L2 20V8l12-6z" fill="url(#brandGrad)" opacity="0.15" stroke="url(#brandGrad)" stroke-width="1.5"/>
+                        <path d="M8 18l3-5 3 3 4-7 2 3" stroke="url(#brandGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    </svg>
+                </div>
+                <span class="brand-name">InvestIQ</span>
+                <span class="brand-badge">AI</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">MAIN</div>
+                <button class="nav-item active" data-view="dashboard" id="nav-dashboard">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-view="radar" id="nav-radar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/>
+                        <circle cx="12" cy="12" r="5"/>
+                        <circle cx="12" cy="12" r="1"/>
+                        <line x1="12" y1="3" x2="12" y2="12"/>
+                    </svg>
+                    <span>Opportunity Radar</span>
+                    <span class="nav-badge">5</span>
+                </button>
+                <button class="nav-item" data-view="charts" id="nav-charts">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22,6 13.5,14.5 8.5,9.5 2,16"/>
+                        <polyline points="16,6 22,6 22,12"/>
+                    </svg>
+                    <span>Chart Intelligence</span>
+                </button>
+
+                <div class="nav-section-label">AI TOOLS</div>
+                <button class="nav-item" data-view="chat" id="nav-chat">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <span>Market ChatGPT</span>
+                    <span class="nav-badge new">NEW</span>
+                </button>
+                <button class="nav-item" data-view="video" id="nav-video">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5,3 19,12 5,21 5,3"/>
+                    </svg>
+                    <span>Video Engine</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="market-status">
+                    <span class="status-dot live"></span>
+                    <span>Market Open</span>
+                </div>
+                <div class="sidebar-time" id="sidebarTime">--:--</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                    <div class="header-search">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input type="text" placeholder="Search stocks, patterns, signals..." id="globalSearch">
+                        <kbd>⌘K</kbd>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="header-btn" id="notifBtn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        <span class="notif-dot"></span>
+                    </button>
+                    <div class="header-avatar">
+                        <div class="avatar-circle">GD</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Views Container -->
+            <div class="views-container" id="viewsContainer">
+
+                <!-- ==================== DASHBOARD VIEW ==================== -->
+                <section class="view active" id="view-dashboard">
+                    <div class="view-header">
+                        <div>
+                            <h1 class="view-title">Dashboard</h1>
+                            <p class="view-subtitle">Market overview & portfolio intelligence</p>
+                        </div>
+                        <div class="view-actions">
+                            <span class="last-updated" id="lastUpdated">Updated just now</span>
+                        </div>
+                    </div>
+
+                    <!-- Index Cards -->
+                    <div class="index-cards" id="indexCards">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <!-- Dashboard Grid -->
+                    <div class="dashboard-grid">
+                        <!-- Top Gainers -->
+                        <div class="card card-gainers">
+                            <div class="card-header">
+                                <h3>🚀 Top Gainers</h3>
+                                <span class="card-badge green">Live</span>
+                            </div>
+                            <div class="card-body" id="topGainers">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Top Losers -->
+                        <div class="card card-losers">
+                            <div class="card-header">
+                                <h3>📉 Top Losers</h3>
+                                <span class="card-badge red">Live</span>
+                            </div>
+                            <div class="card-body" id="topLosers">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Sector Heatmap -->
+                        <div class="card card-heatmap">
+                            <div class="card-header">
+                                <h3>🗺️ Sector Heatmap</h3>
+                                <span class="card-badge neutral">Today</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="heatmap-grid" id="sectorHeatmap">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FII/DII Flows -->
+                        <div class="card card-flows">
+                            <div class="card-header">
+                                <h3>💰 FII / DII Flows</h3>
+                                <span class="card-badge neutral">March 2026</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="flows-chart" id="flowsChart">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Insights -->
+                        <div class="card card-insights">
+                            <div class="card-header">
+                                <h3>🧠 AI Insights</h3>
+                                <span class="card-badge purple">Latest</span>
+                            </div>
+                            <div class="card-body" id="aiInsights">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Portfolio Summary -->
+                        <div class="card card-portfolio">
+                            <div class="card-header">
+                                <h3>💼 Portfolio Summary</h3>
+                            </div>
+                            <div class="card-body" id="portfolioSummary">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== OPPORTUNITY RADAR VIEW ==================== -->
+                <section class="view" id="view-radar">
+                    <div class="view-header">
+                        <div>
+                            <h1 class="view-title">Opportunity Radar</h1>
+                            <p class="view-subtitle">AI-powered signal detection across filings, trades & regulatory shifts</p>
+                        </div>
+                        <div class="view-actions">
+                            <div class="filter-group">
+                                <button class="filter-btn active" data-filter="all">All Signals</button>
+                                <button class="filter-btn" data-filter="bulk">Bulk/Block</button>
+                                <button class="filter-btn" data-filter="insider">Insider</button>
+                                <button class="filter-btn" data-filter="results">Results</button>
+                                <button class="filter-btn" data-filter="regulatory">Regulatory</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Signal Stats -->
+                    <div class="signal-stats" id="signalStats">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <!-- Signals Feed -->
+                    <div class="signals-feed" id="signalsFeed">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- ==================== CHART INTELLIGENCE VIEW ==================== -->
+                <section class="view" id="view-charts">
+                    <div class="view-header">
+                        <div>
+                            <h1 class="view-title">Chart Pattern Intelligence</h1>
+                            <p class="view-subtitle">AI-detected patterns with backtested success rates</p>
+                        </div>
+                        <div class="view-actions">
+                            <div class="stock-selector">
+                                <select id="stockSelect" class="stock-dropdown">
+                                    <option value="RELIANCE">RELIANCE</option>
+                                    <option value="TCS">TCS</option>
+                                    <option value="HDFCBANK">HDFC BANK</option>
+                                    <option value="INFY">INFOSYS</option>
+                                    <option value="ICICIBANK">ICICI BANK</option>
+                                    <option value="BHARTIARTL">BHARTI AIRTEL</option>
+                                    <option value="SBIN">SBI</option>
+                                    <option value="ITC">ITC</option>
+                                    <option value="LT">L&T</option>
+                                    <option value="TATAMOTORS">TATA MOTORS</option>
+                                </select>
+                            </div>
+                            <div class="timeframe-group">
+                                <button class="tf-btn" data-tf="1D">1D</button>
+                                <button class="tf-btn active" data-tf="1W">1W</button>
+                                <button class="tf-btn" data-tf="1M">1M</button>
+                                <button class="tf-btn" data-tf="3M">3M</button>
+                                <button class="tf-btn" data-tf="1Y">1Y</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-layout">
+                        <!-- Chart Area -->
+                        <div class="chart-main">
+                            <div class="chart-info-bar" id="chartInfoBar">
+                                <span class="chart-stock-name" id="chartStockName">RELIANCE</span>
+                                <span class="chart-price" id="chartPrice">₹2,847.50</span>
+                                <span class="chart-change positive" id="chartChange">+1.24%</span>
+                            </div>
+                            <div class="chart-container" id="chartContainer"></div>
+                        </div>
+
+                        <!-- Pattern Panel -->
+                        <div class="pattern-panel">
+                            <h3 class="panel-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                                Detected Patterns
+                            </h3>
+                            <div class="patterns-list" id="patternsList">
+                                <!-- Populated by JS -->
+                            </div>
+
+                            <h3 class="panel-title" style="margin-top:24px;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+                                Key Levels
+                            </h3>
+                            <div class="key-levels" id="keyLevels">
+                                <!-- Populated by JS -->
+                            </div>
+
+                            <h3 class="panel-title" style="margin-top:24px;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                AI Analysis
+                            </h3>
+                            <div class="ai-analysis" id="aiAnalysis">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== MARKET CHAT VIEW ==================== -->
+                <section class="view" id="view-chat">
+                    <div class="chat-layout">
+                        <div class="chat-sidebar">
+                            <div class="chat-sidebar-header">
+                                <h3>Conversations</h3>
+                                <button class="new-chat-btn" id="newChatBtn">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="12" y1="5" x2="12" y2="19"/>
+                                        <line x1="5" y1="12" x2="19" y2="12"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="chat-history" id="chatHistory">
+                                <div class="chat-history-item active">
+                                    <span class="chat-hist-icon">💬</span>
+                                    <div>
+                                        <div class="chat-hist-title">New Conversation</div>
+                                        <div class="chat-hist-preview">Ask anything about markets...</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="smart-prompts">
+                                <div class="smart-prompts-label">Quick Prompts</div>
+                                <button class="smart-prompt-btn" data-prompt="What are the top momentum stocks in NSE today?">🔥 Top momentum stocks</button>
+                                <button class="smart-prompt-btn" data-prompt="Analyze RELIANCE quarterly results and give me key takeaways">📊 Analyze RELIANCE Q3</button>
+                                <button class="smart-prompt-btn" data-prompt="What sectors are showing strength based on FII/DII flows?">💰 FII/DII sector flows</button>
+                                <button class="smart-prompt-btn" data-prompt="Show me stocks near their 52-week highs with strong fundamentals">📈 52-week high breakouts</button>
+                                <button class="smart-prompt-btn" data-prompt="What are the key risks for the Indian market this week?">⚠️ Market risks this week</button>
+                            </div>
+                        </div>
+
+                        <div class="chat-main">
+                            <div class="chat-messages" id="chatMessages">
+                                <div class="chat-welcome">
+                                    <div class="chat-welcome-icon">
+                                        <svg width="48" height="48" viewBox="0 0 28 28" fill="none">
+                                            <path d="M14 2L26 8v12l-12 6L2 20V8l12-6z" fill="url(#brandGrad)" opacity="0.15" stroke="url(#brandGrad)" stroke-width="1.5"/>
+                                            <path d="M8 18l3-5 3 3 4-7 2 3" stroke="url(#brandGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                                        </svg>
+                                    </div>
+                                    <h2>Market ChatGPT — Next Gen</h2>
+                                    <p>Ask me anything about Indian markets. I provide source-cited, portfolio-aware analysis with real-time data integration.</p>
+                                    <div class="chat-capabilities">
+                                        <div class="capability">
+                                            <span>📊</span>
+                                            <span>Multi-step financial analysis</span>
+                                        </div>
+                                        <div class="capability">
+                                            <span>🔗</span>
+                                            <span>Source-cited responses</span>
+                                        </div>
+                                        <div class="capability">
+                                            <span>💼</span>
+                                            <span>Portfolio-aware answers</span>
+                                        </div>
+                                        <div class="capability">
+                                            <span>⚡</span>
+                                            <span>Real-time market data</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="chat-input-area">
+                                <div class="chat-input-container">
+                                    <textarea id="chatInput" placeholder="Ask about markets, stocks, patterns, portfolio..." rows="1"></textarea>
+                                    <button class="chat-send-btn" id="chatSendBtn">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="22" y1="2" x2="11" y2="13"/>
+                                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="chat-disclaimer">InvestIQ can make mistakes. Verify information independently. Not financial advice.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIDEO ENGINE VIEW ==================== -->
+                <section class="view" id="view-video">
+                    <div class="view-header">
+                        <div>
+                            <h1 class="view-title">AI Market Video Engine</h1>
+                            <p class="view-subtitle">Auto-generated visual market recaps — zero human editing</p>
+                        </div>
+                        <div class="view-actions">
+                            <button class="btn-primary" id="generateVideoBtn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5,3 19,12 5,21"/></svg>
+                                Generate Today's Recap
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Video Templates -->
+                    <div class="video-templates">
+                        <div class="video-template-card" data-template="daily-wrap">
+                            <div class="vt-preview">
+                                <div class="vt-play-icon">▶</div>
+                                <div class="vt-type">Daily Wrap</div>
+                            </div>
+                            <h4>Market Daily Wrap</h4>
+                            <p>30-second overview of today's market action</p>
+                            <span class="vt-duration">~30s</span>
+                        </div>
+                        <div class="video-template-card" data-template="sector-rotation">
+                            <div class="vt-preview sector">
+                                <div class="vt-play-icon">▶</div>
+                                <div class="vt-type">Sector</div>
+                            </div>
+                            <h4>Sector Rotation</h4>
+                            <p>Animated sector performance race chart</p>
+                            <span class="vt-duration">~45s</span>
+                        </div>
+                        <div class="video-template-card" data-template="fii-dii">
+                            <div class="vt-preview flows">
+                                <div class="vt-play-icon">▶</div>
+                                <div class="vt-type">Flows</div>
+                            </div>
+                            <h4>FII/DII Flows</h4>
+                            <p>Institutional flow visualization over time</p>
+                            <span class="vt-duration">~60s</span>
+                        </div>
+                        <div class="video-template-card" data-template="ipo-tracker">
+                            <div class="vt-preview ipo">
+                                <div class="vt-play-icon">▶</div>
+                                <div class="vt-type">IPO</div>
+                            </div>
+                            <h4>IPO Tracker</h4>
+                            <p>Upcoming & recent IPO performance recap</p>
+                            <span class="vt-duration">~45s</span>
+                        </div>
+                    </div>
+
+                    <!-- Video Player / Animation Area -->
+                    <div class="video-player-area" id="videoPlayerArea">
+                        <div class="video-player-placeholder">
+                            <div class="video-anim-container" id="videoAnimContainer">
+                                <!-- Animation rendered here by JS -->
+                                <div class="video-placeholder-text">
+                                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity="0.3">
+                                        <polygon points="5,3 19,12 5,21 5,3"/>
+                                    </svg>
+                                    <p>Select a template and click "Generate" to create an animated market recap</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Race Chart Container (hidden by default) -->
+                        <div class="race-chart-container" id="raceChartContainer" style="display:none;">
+                            <div class="race-chart-header">
+                                <h3 id="raceChartTitle">Sector Performance — March 2026</h3>
+                                <div class="race-chart-date" id="raceChartDate"></div>
+                            </div>
+                            <div class="race-chart-bars" id="raceChartBars"></div>
+                            <div class="race-chart-controls">
+                                <button class="btn-secondary" id="replayBtn">↻ Replay</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notificationPanel">
+        <div class="notif-header">
+            <h3>Notifications</h3>
+            <button class="notif-close" id="notifClose">✕</button>
+        </div>
+        <div class="notif-list" id="notifList">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <script src="data.js?v=2"></script>
+    <script src="app.js?v=2"></script>
+</body>
+</html>
